@@ -1,12 +1,21 @@
 # MD 뷰어 — macOS (포터블 단일 앱)
 
-결과물: `dist/MD 뷰어.app`(약 1.8MB, 유니버설 arm64+x86_64, macOS 13+) 한 개와 배포용 `dist/MD-Viewer-mac.zip`.
+결과물(포터블): `dist/MD 뷰어.app`(약 1.8MB, 유니버설 arm64+x86_64, macOS 13+) 한 개와 배포용 `dist/MD-Viewer-mac.zip`.
 설치 과정이 없습니다. 어디에 두든 더블클릭하면 실행되고, 웹 자원(template/CSS/JS)·아이콘·번역까지 모두 번들 안에 들어 있습니다(외부 프레임워크 없음, C 코어는 정적 링크).
 
 ## 빌드
     cd mac
-    sh tools/build.sh      # xcodegen → xcodebuild Release(유니버설) → 서명 → dist/ 에 .app + zip
-    sh tools/verify.sh     # 샘플 열기·창 캡처·자동 새로고침 검사 → verification/
+    TEAM_ID=… sh tools/build.sh              # 포터블 배포본(진단 플래그 포함): dist/ 에 .app + zip
+    sh tools/verify.sh                       # 샘플 열기·창 캡처·자동 새로고침 검사 → verification/
+    TEAM_ID=… sh tools/archive_appstore.sh   # Mac App Store 아카이브 → App Store Connect 업로드(자동 서명)
+    TEAM_ID=… sh tools/archive_appstore.sh export   # 업로드 없이 .pkg 만 만들기
+    sh tools/store_shots.sh                  # 스토어 스크린샷 2880x1800 → ../store/mac/screenshots
+
+- 팀 ID 는 파일에 적지 않고 `TEAM_ID` 환경 변수로만 넘깁니다(project.yml 은 `${TEAM_ID}`).
+- 번들 ID `com.harrycode.mdviewer`(iOS 와 같은 App Store Connect 레코드, Universal Purchase).
+- 스토어 빌드에는 진단 코드(`MDVIEW_DIAG`: 자동 검증 훅·창 크기 인자·sysctl 실행 시각)가 들어가지 않습니다. `build.sh` 만 `-DMDVIEW_DIAG` 로 빌드합니다.
+- 아이콘: `../store/icon/full.png` → `swift tools/make_mac_icon.swift ../store/icon/full.png MDViewerMac/Resources/Assets.xcassets/AppIcon.appiconset` (맥 규격 824px 둥근 사각형 + 그림자).
+- 개인정보 매니페스트 `Resources/PrivacyInfo.xcprivacy`: 추적·수집 없음, UserDefaults(CA92.1), 파일 수정 시각(3B52.1, 자동 새로고침).
 
 - 프로젝트는 `project.yml`(xcodegen)로 생성합니다. `MDViewerMac.xcodeproj`는 생성물입니다.
 - C 코어: `../ios/MdviewCore` 로컬 Swift 패키지를 그대로 참조합니다(이미 `.macOS(.v13)` 지원).

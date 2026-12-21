@@ -50,6 +50,12 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate, NSTool
     required init?(coder: NSCoder) { fatalError() }
 
     private static func initialFrame() -> NSRect {
+        #if MDVIEW_DIAG
+        if let s = UserDefaults.standard.string(forKey: "MDViewWindowSize"), let screen = NSScreen.main?.visibleFrame {
+            let p = s.split(separator: "x").compactMap { Double($0) }
+            if p.count == 2 { return NSRect(x: screen.minX + 20, y: screen.maxY - p[1] - 20, width: p[0], height: p[1]) }
+        }
+        #endif
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let w = min(1100, screen.width * 0.8), h = min(860, screen.height * 0.88)
         return NSRect(x: screen.midX - w / 2, y: screen.midY - h / 2, width: w, height: h)

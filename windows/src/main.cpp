@@ -327,11 +327,44 @@ static bool DirWritable(const std::wstring &dir) {
   return true;
 }
 
+// MSIX(스토어) 패키지로 실행 중이면 패키지 패밀리 이름을 돌려준다. 아니면 빈 문자열.
+// GetCurrentPackageFamilyName은 Win8+ kernel32에 있지만, 혹시 몰라 동적으로 찾는다.
+static std::wstring g_packageFamily;
+static std::wstring DetectPackageFamily() {
+  typedef LONG(WINAPI * Fn)(UINT32 *, PWSTR);
+  auto fn = (Fn)(void *)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetCurrentPackageFamilyName");
+  if (!fn) return {};
+  wchar_t name[256];
+  UINT32 len = ARRAYSIZE(name);
+  if (fn(&len, name) != ERROR_SUCCESS) return {};  // APPMODEL_ERROR_NO_PACKAGE = 포터블 실행
+  return name;
+}
+static bool IsPackaged() { return !g_packageFamily.empty(); }
+
 static void InitPaths() {
   wchar_t buf[MAX_PATH * 4];
   DWORD n = GetModuleFileNameW(nullptr, buf, ARRAYSIZE(buf));
   std::wstring exe(buf, n);
   g_exeDir = exe.substr(0, exe.find_last_of(L'\\'));
+  g_packageFamily = DetectPackageFamily();
+  if (IsPackaged()) {
+    // 스토어(MSIX): 설치 폴더는 읽기 전용. ApplicationData.LocalFolder
+    // (%LOCALAPPDATA%\Packages\<패밀리 이름>\LocalState)에 설정·WebView2 데이터를 둔다. 제거 시 같이 지워진다.
+    PWSTR local = nullptr;
+    if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local))) {
+      std::wstring pkg = std::wstring(local) + L"\\Packages\\" + g_packageFamily + L"\\LocalState";
+      CoTaskMemFree(local);
+      if (DirWritable(pkg)) g_dataDir = pkg;
+    }
+    if (g_dataDir.empty()) {
+      wchar_t tmp[MAX_PATH + 1];
+      DWORD tn = GetTempPathW(ARRAYSIZE(tmp), tmp);
+      g_dataDir = std::wstring(tmp, tn) + L"MDViewer";
+      CreateDirectoryW(g_dataDir.c_str(), nullptr);
+    }
+    g_iniPath = g_dataDir + L"\\settings.ini";
+    return;
+  }
   // exe 옆에 portable.ini가 있으면 데이터도 exe 옆(MDViewerData)에 둔다.
   std::wstring portableFlag = g_exeDir + L"\\portable.ini";
   if (GetFileAttributesW(portableFlag.c_str()) != INVALID_FILE_ATTRIBUTES &&
@@ -676,6 +709,7 @@ static void RecreateUiFont() {
   g_uiFont = f;
 }
 
+static void LayoutFailUi();
 static void Layout() {
   RECT rc;
   GetClientRect(g_hwnd, &rc);
@@ -693,6 +727,7 @@ static void Layout() {
     b.top += barH;
     g_ctrl->put_Bounds(b);
   }
+  LayoutFailUi();
 }
 
 static void SetFindCount(int idx, int total) {
@@ -1384,19 +1419,65 @@ static void OnControllerCreated(ICoreWebView2Controller *ctrl) {
   g_ctrl->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
 }
 
+// WebView2를 쓸 수 없을 때: 모달 창 대신 창 안에 안내문 + [WebView2 받기] [다시 시도] 버튼을 보여 준다.
+// (스토어 인증 기기·런타임 없는 Win10에서도 앱이 "멈춘 것처럼" 보이지 않게)
+static HWND g_failText, g_failDownload, g_failRetry;
+static const wchar_t kWv2Bootstrapper[] = L"https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+
+static void LayoutFailUi() {
+  if (!g_failText) return;
+  RECT rc;
+  GetClientRect(g_hwnd, &rc);
+  int w = std::min<int>(rc.right - Sc(48), Sc(560)), x = (rc.right - w) / 2, y = std::max<int>(Sc(24), rc.bottom / 2 - Sc(130));
+  MoveWindow(g_failText, x, y, w, Sc(170), TRUE);
+  int bw = Sc(200), bh = Sc(34), gap = Sc(12), bx = (rc.right - (2 * bw + gap)) / 2, by = y + Sc(180);
+  MoveWindow(g_failDownload, bx, by, bw, bh, TRUE);
+  MoveWindow(g_failRetry, bx + bw + gap, by, bw, bh, TRUE);
+}
+
 static void WebViewMissing(HRESULT hr) {
+  if (g_wvFailed) return;  // 환경/컨트롤러 단계에서 두 번 불려도 한 번만
   g_wvFailed = true;
+  std::wstring dll, ver;
+  bool runtimeFound = Wv2FindRuntime(g_exeDir, &dll, &ver);
   wchar_t msg[1024];
-  wsprintfW(msg,
-            T(L"Microsoft Edge WebView2 런타임을 찾을 수 없습니다(0x%08X).\n\n"
-              L"Windows 10/11에는 보통 기본 설치되어 있습니다. 확인을 누르면 Microsoft 다운로드 페이지를 엽니다.\n"
-              L"https://developer.microsoft.com/microsoft-edge/webview2/",
-              L"Microsoft Edge WebView2 Runtime was not found (0x%08X).\n\n"
-              L"Press OK to open the Microsoft download page.\nhttps://developer.microsoft.com/microsoft-edge/webview2/"),
-            (unsigned)hr);
-  if (MessageBoxW(g_hwnd, msg, T(L"MD 뷰어", L"MD Viewer"), MB_OKCANCEL | MB_ICONERROR) == IDOK)
-    ShellExecuteW(g_hwnd, L"open", L"https://developer.microsoft.com/microsoft-edge/webview2/", nullptr, nullptr,
-                  SW_SHOWNORMAL);
+  if (!runtimeFound)
+    wsprintfW(msg, T(L"문서를 표시하려면 Microsoft Edge WebView2 런타임이 필요합니다.\n\n"
+                     L"Microsoft가 무료로 제공하며 Windows 11과 대부분의 Windows 10에는 이미 설치되어 있습니다. "
+                     L"아래 [WebView2 받기]로 설치한 뒤 [다시 시도]를 누르세요.",
+                     L"Microsoft Edge WebView2 Runtime is required to display documents.\n\n"
+                     L"It is free from Microsoft and already installed on Windows 11 and most Windows 10 PCs. "
+                     L"Install it with [Get WebView2], then press [Try again]."));
+  else
+    wsprintfW(msg, T(L"문서 표시 엔진(WebView2)을 시작하지 못했습니다. (오류 0x%08X)\n\n"
+                     L"잠시 후 [다시 시도]를 누르세요. 계속되면 WebView2 런타임을 다시 설치해 보세요.",
+                     L"Could not start the document engine (WebView2). (error 0x%08X)\n\n"
+                     L"Press [Try again]. If it keeps failing, reinstall the WebView2 Runtime."),
+              (unsigned)hr);
+  if (!g_failText) {
+    g_failText = CreateWindowExW(0, L"STATIC", L"", WS_CHILD | SS_CENTER, 0, 0, 0, 0, g_hwnd, nullptr, g_inst, nullptr);
+    g_failDownload = CreateWindowExW(0, L"BUTTON", T(L"WebView2 받기", L"Get WebView2"), WS_CHILD | WS_TABSTOP | BS_PUSHBUTTON,
+                                     0, 0, 0, 0, g_hwnd, (HMENU)IDC_WV_DOWNLOAD, g_inst, nullptr);
+    g_failRetry = CreateWindowExW(0, L"BUTTON", T(L"다시 시도", L"Try again"), WS_CHILD | WS_TABSTOP | BS_DEFPUSHBUTTON, 0,
+                                  0, 0, 0, g_hwnd, (HMENU)IDC_WV_RETRY, g_inst, nullptr);
+    for (HWND hw : {g_failText, g_failDownload, g_failRetry}) SendMessageW(hw, WM_SETFONT, (WPARAM)g_uiFont, TRUE);
+  }
+  SetWindowTextW(g_failText, msg);
+  for (HWND hw : {g_failText, g_failDownload, g_failRetry}) ShowWindow(hw, SW_SHOW);
+  LayoutFailUi();
+  SetFocus(runtimeFound ? g_failRetry : g_failDownload);
+}
+
+static void StartWebView();
+static void RetryWebView() {
+  for (HWND hw : {g_failText, g_failDownload, g_failRetry}) if (hw) ShowWindow(hw, SW_HIDE);
+  g_wvFailed = false;
+  g_wvReady = false;
+  if (g_ctrl) g_ctrl->Close();
+  g_wv.reset();
+  g_ctrl.reset();
+  g_env.reset();
+  StartWebView();
 }
 
 static void StartWebView() {
@@ -1434,9 +1515,11 @@ static void BuildMenu() {
   AppendMenuW(file, MF_STRING, IDM_SHOWFOLDER, T(L"폴더에서 보기", L"Show in folder"));
   AppendMenuW(file, MF_STRING, IDM_PRINT, T(L"인쇄(&P)...\tCtrl+P", L"&Print...\tCtrl+P"));
   AppendMenuW(file, MF_SEPARATOR, 0, nullptr);
-  AppendMenuW(file, MF_STRING, IDM_REGISTER, T(L".md 기본 앱으로 등록...", L"Register as .md app..."));
-  AppendMenuW(file, MF_STRING, IDM_UNREGISTER, T(L"기본 앱 등록 해제", L"Unregister"));
-  AppendMenuW(file, MF_SEPARATOR, 0, nullptr);
+  if (!IsPackaged()) {  // 스토어판은 파일 연결을 패키지 매니페스트가 맡는다
+    AppendMenuW(file, MF_STRING, IDM_REGISTER, T(L".md 기본 앱으로 등록...", L"Register as .md app..."));
+    AppendMenuW(file, MF_STRING, IDM_UNREGISTER, T(L"기본 앱 등록 해제", L"Unregister"));
+    AppendMenuW(file, MF_SEPARATOR, 0, nullptr);
+  }
   AppendMenuW(file, MF_STRING, IDM_EXIT, T(L"끝내기(&X)\tAlt+F4", L"E&xit\tAlt+F4"));
   HMENU view = CreatePopupMenu();
   HMENU theme = CreatePopupMenu();
@@ -1509,8 +1592,8 @@ static void OnCommand(int id) {
     case IDM_PRINT:
       if (auto w16 = g_wv.as<ICoreWebView2_16>(IID_ICoreWebView2_16)) w16->ShowPrintUI(COREWEBVIEW2_PRINT_DIALOG_KIND_BROWSER);
       break;
-    case IDM_REGISTER: RegisterAssoc(); break;
-    case IDM_UNREGISTER: UnregisterAssoc(); break;
+    case IDM_REGISTER: if (!IsPackaged()) RegisterAssoc(); break;
+    case IDM_UNREGISTER: if (!IsPackaged()) UnregisterAssoc(); break;
     case IDM_EXIT:
     case IDM_CLOSEWIN: PostMessageW(g_hwnd, WM_CLOSE, 0, 0); break;
     case IDM_FIND: ShowFind(true); break;
@@ -1547,6 +1630,15 @@ static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_SIZE:
       Layout();
       return 0;
+    case WM_CTLCOLORSTATIC:
+      if ((HWND)l == g_failText) {
+        bool dark = EffectiveDark();
+        SetTextColor((HDC)w, dark ? RGB(230, 237, 243) : RGB(31, 35, 40));
+        SetBkColor((HDC)w, dark ? RGB(13, 17, 23) : RGB(255, 255, 255));
+        static HBRUSH light = CreateSolidBrush(RGB(255, 255, 255)), darkBr = CreateSolidBrush(RGB(13, 17, 23));
+        return (LRESULT)(dark ? darkBr : light);
+      }
+      break;
     case WM_ERASEBKGND: {
       RECT rc;
       GetClientRect(h, &rc);
@@ -1564,6 +1656,11 @@ static LRESULT CALLBACK WndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
       if (id == IDC_FIND_PREV) { FindStep(false); return 0; }
       if (id == IDC_FIND_NEXT) { FindStep(true); return 0; }
       if (id == IDC_FIND_CLOSE) { ShowFind(false); return 0; }
+      if (id == IDC_WV_DOWNLOAD) {
+        ShellExecuteW(h, L"open", kWv2Bootstrapper, nullptr, nullptr, SW_SHOWNORMAL);
+        return 0;
+      }
+      if (id == IDC_WV_RETRY) { RetryWebView(); return 0; }
       OnCommand(id);
       return 0;
     }
@@ -1664,6 +1761,7 @@ static int SelfTest() {
   check(rt, L"WebView2 런타임 찾기");
   rep += L"\r\nWebView2: " + (rt ? ver + L"\r\n  " + dll : std::wstring(L"없음")) + L"\r\n";
   rep += L"데이터 폴더: " + g_dataDir + L"\r\n";
+  rep += L"실행 형태: " + (IsPackaged() ? L"MSIX 패키지 (" + g_packageFamily + L")" : std::wstring(L"포터블 exe")) + L"\r\n";
   std::wstring out = g_dataDir + L"\\selftest.txt";
   HANDLE h = CreateFileW(out.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr);
   if (h != INVALID_HANDLE_VALUE) {
@@ -1734,10 +1832,10 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int show) {
                  SWP_NOZORDER);
   }
   // 속도: 파일 읽기·파싱(작업 스레드)과 WebView2 환경 생성(별도 프로세스)을 동시에 시작한다.
+  CreateFindBar();  // UI 글꼴도 여기서 준비(WebView2 실패 안내가 즉시 뜰 수 있음)
   if (!argFile.empty()) StartLoad(argFile, false, false);
   StartWebView();
 
-  CreateFindBar();
   DragAcceptFiles(g_hwnd, TRUE);
   ApplyThemeNative();
   ShowWindow(g_hwnd, g_set.maximized ? SW_SHOWMAXIMIZED : show);

@@ -4,3 +4,8 @@ dist/
 MDViewerMac.xcodeproj/
 verification/relimg/
 verification/timings.log
+# iCloud 동기화가 만든 중복 사본(삭제 불가 환경이라 추적에서만 제외)
+MDViewerMac [0-9]*.xcodeproj/
+dist/MD 뷰어 [0-9]*.app/
+dist/MD-Viewer-mac [0-9]*.zip
+* [0-9].*

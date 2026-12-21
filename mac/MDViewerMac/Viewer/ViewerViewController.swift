@@ -25,7 +25,7 @@ final class ViewerViewController: NSViewController {
     private let banner = BannerView()
     private let spinner = NSProgressIndicator()
     private let messageLabel = NSTextField(wrappingLabelWithString: "")
-    private let toast = NSTextField(labelWithString: "")
+    private let toast = ToastView()
     private var findDebounce: DispatchWorkItem?
     private var lastQuery = ""
     var hasFindQuery: Bool { !lastQuery.isEmpty }
@@ -80,12 +80,6 @@ final class ViewerViewController: NSViewController {
         messageLabel.textColor = .secondaryLabelColor
         messageLabel.isHidden = true
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
-        toast.wantsLayer = true
-        toast.layer?.cornerRadius = 8
-        toast.drawsBackground = true
-        toast.backgroundColor = NSColor.windowBackgroundColor.withAlphaComponent(0.95)
-        toast.textColor = .secondaryLabelColor
-        toast.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         toast.alphaValue = 0
         toast.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(spinner)
@@ -97,8 +91,8 @@ final class ViewerViewController: NSViewController {
             messageLabel.centerXAnchor.constraint(equalTo: root.centerXAnchor),
             messageLabel.centerYAnchor.constraint(equalTo: root.centerYAnchor),
             messageLabel.widthAnchor.constraint(lessThanOrEqualTo: root.widthAnchor, multiplier: 0.8),
-            toast.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
-            toast.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -12),
+            toast.centerXAnchor.constraint(equalTo: root.centerXAnchor),
+            toast.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -24),
         ])
 
         findBar.field.target = self
@@ -258,7 +252,9 @@ final class ViewerViewController: NSViewController {
                 return errno == EPERM || errno == EACCES
             }
             self.banner.isHidden = !blocked
+            #if MDVIEW_DIAG
             if UserDefaults.standard.bool(forKey: "MDViewAutotest") { TimingLog.append("[autotest] localRefs=\(refs.count) blocked=\(blocked)") }
+            #endif
         }
     }
 
@@ -392,9 +388,9 @@ final class ViewerViewController: NSViewController {
     }
 
     private func showToast(_ text: String) {
-        toast.stringValue = "  " + text + "  "
+        toast.label.stringValue = text
         NSAnimationContext.runAnimationGroup { $0.duration = 0.15; toast.animator().alphaValue = 1 }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
             NSAnimationContext.runAnimationGroup { $0.duration = 0.3; self?.toast.animator().alphaValue = 0 }
         }
     }
@@ -458,9 +454,10 @@ final class ViewerViewController: NSViewController {
         }
     }
 
-    // MARK: 자동 검증 훅 (`-MDViewAutotest YES` 실행 인자일 때만)
+    // MARK: 자동 검증 훅 (진단 빌드(-DMDVIEW_DIAG) + `-MDViewAutotest YES` 실행 인자일 때만. 스토어 빌드에는 없음)
 
     private func runAutotestIfRequested() {
+        #if MDVIEW_DIAG
         guard UserDefaults.standard.bool(forKey: "MDViewAutotest") else { return }
         autotestCount += 1
         let name = url.deletingPathExtension().lastPathComponent + "-\(autotestCount)"
@@ -490,6 +487,7 @@ final class ViewerViewController: NSViewController {
                 }
             }
         }
+        #endif
     }
 }
 
@@ -630,6 +628,34 @@ final class BannerView: NSView {
             row.leadingAnchor.constraint(equalTo: leadingAnchor),
             row.trailingAnchor.constraint(equalTo: trailingAnchor),
         ])
+    }
+    required init?(coder: NSCoder) { fatalError() }
+}
+
+/// 하단 가운데에 잠깐 뜨는 알림(자동 새로고침 등).
+final class ToastView: NSView {
+    let label = NSTextField(labelWithString: "")
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.cornerRadius = 17
+        layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.92).cgColor
+        let icon = NSImageView(image: NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: nil) ?? NSImage())
+        icon.contentTintColor = .white
+        icon.symbolConfiguration = .init(pointSize: 13, weight: .semibold)
+        label.font = .systemFont(ofSize: 13, weight: .semibold)
+        label.textColor = .white
+        let row = NSStackView(views: [icon, label])
+        row.spacing = 6
+        row.edgeInsets = NSEdgeInsets(top: 8, left: 14, bottom: 8, right: 16)
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: topAnchor), row.bottomAnchor.constraint(equalTo: bottomAnchor),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor), row.trailingAnchor.constraint(equalTo: trailingAnchor),
+        ])
+        setAccessibilityRole(.staticText)
     }
     required init?(coder: NSCoder) { fatalError() }
 }

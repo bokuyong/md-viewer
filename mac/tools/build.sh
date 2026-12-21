@@ -7,7 +7,8 @@ IDENTITY="${IDENTITY:-Apple Development}"   # 배포용: IDENTITY="Developer ID 
 xcodegen generate --quiet
 xcodebuild -project MDViewerMac.xcodeproj -scheme MDViewerMac -configuration Release \
   -derivedDataPath build/DerivedData -destination 'generic/platform=macOS' \
-  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build -quiet
+  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+  DEVELOPMENT_TEAM="${TEAM_ID:-}" OTHER_SWIFT_FLAGS='$(inherited) -DMDVIEW_DIAG' build -quiet
 SRC="build/DerivedData/Build/Products/Release/MDViewer.app"
 APP="dist/MD 뷰어.app"
 mkdir -p dist

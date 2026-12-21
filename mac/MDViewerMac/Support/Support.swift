@@ -113,6 +113,7 @@ final class FolderAccess {
 /// 열기→ready 시간 기록. 컨테이너 Library/Caches/mdview-timings.log 에 남는다.
 enum TimingLog {
     /// 프로세스 시작 시각(커널 기준) — 앱 실행→첫 렌더 측정용.
+    #if MDVIEW_DIAG
     static let processStart: Date = {
         var info = kinfo_proc()
         var size = MemoryLayout<kinfo_proc>.stride
@@ -123,6 +124,10 @@ enum TimingLog {
         }
         return Date()
     }()
+    #else
+    /// 스토어 빌드: 시스템 API 없이 앱 코드가 처음 실행된 시각을 기준으로 한다.
+    static let processStart = Date()
+    #endif
     static var firstRenderLogged = false
 
     static var fileURL: URL? {

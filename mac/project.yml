@@ -25,6 +25,7 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/MDViewerMac.entitlements"
+          - "Resources/AppIcon.icns"
       - path: ../ios/MDViewer/Viewer/TextDecoding.swift
         group: Shared
       - path: ../core/web/template.html
@@ -42,18 +43,18 @@ targets:
     settings:
       base:
         PRODUCT_NAME: MDViewer
-        PRODUCT_BUNDLE_IDENTIFIER: com.harrycode.mdviewer.mac
+        PRODUCT_BUNDLE_IDENTIFIER: com.harrycode.mdviewer
         INFOPLIST_FILE: MDViewerMac/Resources/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: MDViewerMac/Resources/MDViewerMac.entitlements
         ENABLE_HARDENED_RUNTIME: YES
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "2"
         ARCHS: "arm64 x86_64"
         ONLY_ACTIVE_ARCH: NO
         DEVELOPMENT_TEAM: ${TEAM_ID}
-        CODE_SIGN_STYLE: Manual
-        CODE_SIGN_IDENTITY: "Apple Development"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         COMBINE_HIDPI_IMAGES: YES
         DEAD_CODE_STRIPPING: YES
       configs:

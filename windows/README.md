@@ -87,6 +87,40 @@ windows/
 19. [ ] ARM64 PC가 있다면 `MDViewer-arm64.exe`가 동작한다.
 20. [ ] 작업 관리자에서 확인: 창을 닫으면 msedgewebview2.exe 프로세스도 정리된다.
 
+## Microsoft Store (MSIX)
+
+```bash
+# Partner Center → 앱 → 제품 관리 → 제품 ID 화면의 값으로 (없으면 PLACEHOLDER로 만들어져 업로드 불가)
+IDENTITY_NAME="..." PUBLISHER="CN=..." PUBLISHER_DISPLAY_NAME="..." VERSION=1.0.0.0 bash store/make_msix.sh
+```
+
+- 결과: `dist/store/MDViewer_<버전>_x64.msix`, `..._arm64.msix` (미서명. 스토어가 서명). Partner Center 패키지 화면에 **두 개를 함께** 올린다.
+  `.msixbundle`은 만들지 않는다. 맥용 makemsix는 참조형(flat) 번들만 지원하고, 스토어는 그런 번들을 받지 않는다.
+- makemsix는 Microsoft msix-packaging SDK를 `--pack`으로 빌드한 것이고, 위치는 `build/makemsix/`다(빌드 방법은 make_msix.sh 머리말에 있음). 스크립트가 패키지를 만든 뒤 `unpack`으로 다시 풀어 블록맵 해시와 exe가 같은지 확인한다.
+- 매니페스트: `store/AppxManifest.template.xml`
+  - 표시 이름 “MD 뷰어”, 언어 ko-KR·en-US, Windows.Desktop 10.0.17763.0 이상, `runFullTrust`(Win32 앱이라 필수).
+  - 파일 연결은 .md/.markdown/.mdown/.mkd와 .html/.htm 두 묶음이다. 연결 프로그램 목록에 들어갈 뿐이고, 기본 앱은 Windows가 사용자에게 묻는다.
+- 아이콘: `store/make_assets.py`가 `../store/icon/full.png`, `fg.png`로 `store/Assets/*.png`와 `res/app.ico`를 만든다.
+  - 맥에는 makepri가 없어서 resources.pri가 없다. 그래서 매니페스트에는 기본 이름 파일(선언 크기 그대로)을 쓴다. scale/targetsize 변형은 PRI가 생길 때를 대비해 함께 넣었다.
+- 패키지로 실행되면(`GetCurrentPackageFamilyName` 성공) 설정과 WebView2 데이터는 `%LOCALAPPDATA%\Packages\<패밀리>\LocalState`에 둔다. 앱을 제거하면 같이 지워진다. `portable.ini`는 무시하고, “기본 앱 등록” 메뉴도 숨긴다(파일 연결은 매니페스트가 맡음).
+- WebView2가 없거나 시작에 실패하면 모달 창 대신 창 안에 한국어 안내와 [WebView2 받기](Evergreen 부트스트래퍼 링크), [다시 시도] 버튼을 띄운다. 설치한 뒤 앱을 다시 켜지 않아도 된다.
+- 스토어 스크린샷: `../store/windows/screenshots/`(1920×1080, 실제 viewer 페이지 + Windows 11 창 틀), 홍보 버전은 `../store/windows/marketing/`.
+  - 다시 만들 때: `bash tests/run_host_tests.sh && python3 ../store/windows/make_screens.py && (cd ../store && swift tools/frame_screens_win.swift tools/captions_windows.tsv windows/marketing)`
+
+## 실기 테스트 체크리스트 (스토어 제출 전 필수)
+
+스토어 인증은 실제로 앱을 설치해서 실행한다. 아래 항목은 **Windows 10(1809 이상)과 Windows 11 PC 각 1대**에서 직접 확인해야 한다.
+
+1. [ ] Partner Center 값으로 `make_msix.sh`를 다시 실행한다. 테스트로 설치하려면 Windows에서 Publisher와 같은 CN으로 자체 서명 인증서를 만든다(`New-SelfSignedCertificate`). 그 인증서로 `signtool sign /fd SHA256`을 하고, 인증서를 “신뢰할 수 있는 사람” 저장소에 넣은 뒤 .msix를 더블클릭해 설치한다. 시작 메뉴에 “MD 뷰어”가 아이콘과 함께 보이는지 확인한다.
+2. [ ] 시작 메뉴에서 실행하면 시작 화면이 1초 안에 뜨고 크래시가 없다. `MDViewer.exe --selftest`는 패키지 밖(dist의 exe)에서 실행한다.
+3. [ ] 탐색기에서 .md 파일 우클릭 → 연결 프로그램 → MD 뷰어로 열린다. .html도 목록에 나오되 기본 브라우저는 그대로다.
+4. [ ] 설정이 `%LOCALAPPDATA%\Packages\...\LocalState\settings.ini`에 저장되고, 앱을 다시 켜도 테마·글자 크기·최근 파일이 유지된다.
+5. [ ] 이미지가 든 문서(상대 경로·base64), 표 크게 보기, Ctrl+F, Ctrl+T, 다크 모드, 파일 자동 새로고침, 드래그 앤 드롭을 확인한다(위 “수동 테스트 체크리스트” 1~11).
+6. [ ] WebView2 런타임을 지운 Windows 10(또는 Windows Sandbox)에서 크래시 없이 한국어 안내가 뜬다. [WebView2 받기]로 설치한 뒤 [다시 시도]를 누르면 바로 열린다.
+7. [ ] Windows App Certification Kit(WACK)를 돌려 통과하는지 본다(Windows SDK에 포함). 아이콘·매니페스트 경고가 있으면 PRI를 만들어 다시 패키징한다(Windows에서 `makepri new` 또는 MSIX Packaging Tool).
+8. [ ] ARM64 PC가 있다면 arm64 패키지도 설치해서 실행한다(없으면 x64 패키지만 먼저 제출해도 된다).
+9. [ ] 앱을 제거하면 시작 메뉴와 연결 프로그램 목록에서 사라진다.
+
 ## 배포 시 참고
 
 - 코드 서명이 없으면 SmartScreen 경고가 뜬다. 정식 배포 전에 코드 서명 인증서나 Microsoft Store/winget을 검토한다.
