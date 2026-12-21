@@ -9,6 +9,8 @@
     try {
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mdview) {
         window.webkit.messageHandlers.mdview.postMessage(msg);
+      } else if (window.chrome && window.chrome.webview) {
+        window.chrome.webview.postMessage(msg); // Windows WebView2
       } else if (window.MdviewBridge) {
         window.MdviewBridge.postMessage(msg);
       }

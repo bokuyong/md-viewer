@@ -27,6 +27,17 @@
 7. **뒤로가기**: 먼저 `mdview.back()`을 호출해 true면 화면 이동을 하지 않는다.
 8. **파싱은 백그라운드 스레드**에서, WebView는 앱 시작 시 미리 하나 만들어 둔다(콜드 스타트 단축).
 
+## HTML 파일(.html/.htm) 보기 — 2026-12-21 추가
+
+같은 앱에서 md와 html을 둘 다 연다.
+
+1. 확장자(또는 MIME `text/html`)가 html이면 `mdview_render`를 **건너뛰고**, 파일 텍스트(UTF-8 정규화 후)를 그대로 `{{CONTENT}}`에 넣는다. 나머지 조립(nonce, CSS, JS)은 md와 같다.
+2. 문서 안 `<html>/<head>/<body>` 태그는 브라우저가 무시하고 안의 내용과 `<style>`은 살아난다. 문서 자체 스타일이 우리 CSS 위에 적용될 수 있는데 의도된 동작이다.
+3. 보안은 md와 동일하게 template의 CSP가 맡는다: 문서 스크립트·인라인 이벤트·iframe·object·폼 전송·`<base>`·외부 요청 전부 차단. 즉 **문서형 HTML은 보이고, 스크립트로 동작하는 웹앱은 동작하지 않는다**(의도).
+4. `<link rel=stylesheet>`·외부 폰트는 CSP로 막힌다(오프라인·무추적 원칙). 상대 경로 이미지는 md와 같은 방식으로 문서 폴더에서 푼다.
+5. 표·이미지·목차·검색·테마·글자 크기 기능은 viewer.js가 그대로 적용한다.
+6. 파일 연결: iOS/mac `public.html`(LSHandlerRank **Alternate** — 브라우저를 밀어내지 않게), Android `text/html` + `.html/.htm` 패턴, Windows 명령줄 인자·열기 대화상자 필터에 html 추가.
+
 ## 검증 기준
 
 - 맥 기준 변환 시간(`mdview_cli`): 표 0.5ms, base64 3.2MB 15ms, 200KB 문서 6ms.

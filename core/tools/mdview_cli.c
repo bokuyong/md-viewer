@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
 
 #include "mdview.h"
@@ -35,7 +36,12 @@ int main(int argc, char **argv) {
 
   struct timespec a, b;
   clock_gettime(CLOCK_MONOTONIC, &a);
-  size_t hlen; char *html = mdview_render(md, mdlen, &hlen);
+  // .html/.htm은 변환 없이 그대로 넣는다(core/README.md "HTML 파일 보기" 규칙)
+  size_t plen = strlen(argv[2]);
+  int is_html = (plen > 5 && strcasecmp(argv[2] + plen - 5, ".html") == 0) ||
+                (plen > 4 && strcasecmp(argv[2] + plen - 4, ".htm") == 0);
+  size_t hlen; char *html = is_html ? strdup(md) : mdview_render(md, mdlen, &hlen);
+  if (is_html) hlen = mdlen;
   clock_gettime(CLOCK_MONOTONIC, &b);
   if (!html) { fprintf(stderr, "render failed\n"); return 1; }
   double ms = (b.tv_sec - a.tv_sec) * 1e3 + (b.tv_nsec - a.tv_nsec) / 1e6;

@@ -35,3 +35,8 @@ signing.properties
 # 개인 정보가 찍힌 검증 자료
 ios/verification/device_home.png
 review/codex_run.log
+
+# 윈도우 빌드 보조물(재다운로드 가능)
+windows/third_party/nuget_dl/
+windows/third_party/ref/
+windows/dist/
