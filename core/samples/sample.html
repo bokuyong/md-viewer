@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>HTML 문서 샘플</title>
+<style>
+  .note { border-left: 4px solid #3b5bfd; padding: 8px 12px; background: rgba(59,91,253,.08); }
+</style>
+<link rel="stylesheet" href="https://example.com/should-be-blocked.css">
+<script>document.body.innerHTML = 'SCRIPT 실행됨(실패)';</script>
+</head>
+<body>
+<h1>HTML 문서 보기 테스트</h1>
+<p class="note">이 박스가 파란 테두리로 보이면 문서의 &lt;style&gt;이 적용된 것입니다.</p>
+
+<h2>병합 셀 표</h2>
+<table>
+  <thead><tr><th rowspan="2">사업명</th><th colspan="2">지원 내용</th></tr>
+  <tr><th>금액</th><th>기간</th></tr></thead>
+  <tbody>
+    <tr><td>예비창업패키지</td><td>최대 1억 원</td><td>10개월</td></tr>
+    <tr><td>초기창업패키지</td><td colspan="2">최대 1억 원 · 협약 기간 내</td></tr>
+  </tbody>
+</table>
+
+<h2>차단되어야 하는 것</h2>
+<img src="x" onerror="document.body.innerHTML='ONERROR 실행됨(실패)'" alt="깨진 이미지(정상)">
+<iframe src="https://example.com"></iframe>
+<form action="https://example.com/steal"><input name="q" value="전송 안 됨"><button>전송</button></form>
+<base href="https://example.com/">
+<p><a href="javascript:alert(1)">javascript 링크(무반응이 정상)</a> · <a href="https://github.com/bokuyong/md-viewer">외부 링크(브라우저로 열림)</a></p>
+
+<h2>이미지</h2>
+<img alt="base64 점" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGNgGAWjYBSMglEwCkbBKBgFAwAAAP//AwBwAAGL2t7rAAAAAElFTkSuQmCC" width="64">
+<p>끝. 위 문장들이 보이고 "실행됨(실패)"가 안 보이면 통과.</p>
+</body>
+</html>
