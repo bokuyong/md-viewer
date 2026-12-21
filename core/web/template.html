@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- 문서 안의 스크립트·인라인 이벤트·외부 요청을 모두 차단. 우리 viewer.js만 nonce로 실행 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob: file: content: mdview:; media-src data:; style-src 'unsafe-inline'; script-src 'nonce-{{NONCE}}'; font-src data:">
+<style>{{CSS}}</style>
+</head>
+<body>
+<article id="doc" class="markdown-body">{{CONTENT}}</article>
+<div id="table-modal" hidden><button id="table-close" aria-label="닫기">✕</button><div id="table-modal-body"></div></div>
+<div id="img-modal" hidden><img id="img-modal-img" alt=""></div>
+<script nonce="{{NONCE}}">{{JS}}</script>
+</body>
+</html>

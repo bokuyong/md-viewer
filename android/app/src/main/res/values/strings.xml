@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MD 뷰어</string>
+    <string name="open_file">파일 열기</string>
+    <string name="add_folder">폴더 추가</string>
+    <string name="recent">최근 문서</string>
+    <string name="folders">저장한 폴더</string>
+    <string name="no_recent">아직 연 문서가 없습니다.\n내 파일·카카오톡·메일에서 .md 파일을 탭하거나 \"파일 열기\"를 누르세요.</string>
+    <string name="folder_hint">다운로드 폴더 자체와 저장소 최상위는 Android 정책상 선택할 수 없습니다. 그 안의 하위 폴더를 고르세요.</string>
+    <string name="remove">삭제</string>
+    <string name="empty_folder">이 폴더에 .md 파일이 없습니다.</string>
+    <string name="all_md">기기 전체 .md 자동 검색</string>
+    <string name="all_md_desc">다운로드·문서 등 저장소 전체에서 .md 파일을 모아 보여줍니다. \"모든 파일 접근\" 권한이 필요합니다.</string>
+    <string name="grant_permission">권한 허용</string>
+    <string name="scan">검색</string>
+    <string name="scanning">검색 중…</string>
+    <string name="scan_result">%1$d개 발견</string>
+    <string name="toc">목차</string>
+    <string name="no_toc">제목이 없는 문서입니다.</string>
+    <string name="search">문서 내 검색</string>
+    <string name="search_count">%1$d / %2$d</string>
+    <string name="font_size">글자 크기</string>
+    <string name="theme">테마</string>
+    <string name="theme_system">시스템 설정</string>
+    <string name="theme_light">밝게</string>
+    <string name="theme_dark">어둡게</string>
+    <string name="share">공유</string>
+    <string name="more">더보기</string>
+    <string name="back">뒤로</string>
+    <string name="close">닫기</string>
+    <string name="prev">이전</string>
+    <string name="next">다음</string>
+    <string name="error_open">파일을 열 수 없습니다. 권한이 만료되었거나 파일이 이동·삭제되었습니다.</string>
+    <string name="error_render">문서를 표시하지 못했습니다.</string>
+    <string name="shared_text">공유된 텍스트</string>
+    <string name="no_app">열 수 있는 앱이 없습니다.</string>
+</resources>

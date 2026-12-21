@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- full 플레이버(갤럭시 스토어·APK 직접 배포) 전용: 모든 .md 자동 검색 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <!-- Android 8~10: 모든 파일 접근 권한이 없으므로 저장소 읽기 권한으로 대체 -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+    <application android:requestLegacyExternalStorage="true" />
+</manifest>
