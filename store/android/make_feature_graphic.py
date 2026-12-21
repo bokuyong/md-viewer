@@ -27,7 +27,7 @@ def font(size, bold=True):
     return ImageFont.load_default()
 tx = 90 + doc.width + 60
 d.text((tx, 150), 'MD 뷰어', font=font(92), fill='white')
-d.text((tx, 270), '마크다운 파일 바로 열기', font=font(44, False), fill=(232, 236, 255))
-d.text((tx, 335), '표 · base64 이미지 · 무료 · 오프라인', font=font(30, False), fill=(200, 208, 255))
+d.text((tx, 270), '마크다운·HTML 파일 바로 열기', font=font(44, False), fill=(232, 236, 255))
+d.text((tx, 335), '표 · 이미지 · 광고 없는 무료', font=font(30, False), fill=(200, 208, 255))
 img.save(os.path.join(here, 'feature-graphic.png'), optimize=True)
 print('ok')
