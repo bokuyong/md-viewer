@@ -5,12 +5,12 @@
     <string name="add_folder">폴더 추가</string>
     <string name="recent">최근 문서</string>
     <string name="folders">저장한 폴더</string>
-    <string name="no_recent">아직 연 문서가 없습니다.\n내 파일·카카오톡·메일에서 .md 파일을 탭하거나 \"파일 열기\"를 누르세요.</string>
+    <string name="no_recent">아직 연 문서가 없습니다.\n내 파일·카카오톡·메일에서 .md·.html 파일을 탭하거나 \"파일 열기\"를 누르세요.</string>
     <string name="folder_hint">다운로드 폴더 자체와 저장소 최상위는 Android 정책상 선택할 수 없습니다. 그 안의 하위 폴더를 고르세요.</string>
     <string name="remove">삭제</string>
-    <string name="empty_folder">이 폴더에 .md 파일이 없습니다.</string>
-    <string name="all_md">기기 전체 .md 자동 검색</string>
-    <string name="all_md_desc">다운로드·문서 등 저장소 전체에서 .md 파일을 모아 보여줍니다. \"모든 파일 접근\" 권한이 필요합니다.</string>
+    <string name="empty_folder">이 폴더에 마크다운·HTML 파일이 없습니다.</string>
+    <string name="all_md">기기 전체 .md·.html 자동 검색</string>
+    <string name="all_md_desc">다운로드·문서 등 저장소 전체에서 .md·.html 파일을 모아 보여줍니다. \"모든 파일 접근\" 권한이 필요합니다.</string>
     <string name="grant_permission">권한 허용</string>
     <string name="scan">검색</string>
     <string name="scanning">검색 중…</string>

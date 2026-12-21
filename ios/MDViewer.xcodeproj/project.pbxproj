@@ -31,6 +31,10 @@
 			fileRef = "5834CEDA641973CC954A5C14";
 			isa = PBXBuildFile;
 		};
+		45EE34D219CC53D65BBC26B0 = {
+			fileRef = "5F6F8341D346E093ECE85BDE";
+			isa = PBXBuildFile;
+		};
 		69ECD60AA3F86AA0587AE4F5 = {
 			fileRef = "74754E50F44A6320DC214CFB";
 			isa = PBXBuildFile;
@@ -49,6 +53,10 @@
 		};
 		A8C08BEFF156813CD16D01D9 = {
 			fileRef = "477D9D91D4DD8846651E6A6A";
+			isa = PBXBuildFile;
+		};
+		B0237D3616875AAE4DBEE4A3 = {
+			fileRef = DCE498C0536AFA6C6A77EB68;
 			isa = PBXBuildFile;
 		};
 		B1BC3491A855DAC60E9A797B = {
@@ -123,6 +131,12 @@
 			path = FindBar.swift;
 			sourceTree = "<group>";
 		};
+		5F6F8341D346E093ECE85BDE = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			path = PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
 		8327EB0D3CF446D0F221DBEE = {
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.strings;
@@ -177,6 +191,12 @@
 			lastKnownFileType = text.plist.strings;
 			name = en;
 			path = en.lproj/Localizable.strings;
+			sourceTree = "<group>";
+		};
+		DCE498C0536AFA6C6A77EB68 = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Assets.xcassets;
 			sourceTree = "<group>";
 		};
 		EB8B1D16366A7C3DE8D6CEA5 = {
@@ -264,6 +284,8 @@
 		78293C213848B86FA7E3E3C8 = {
 			children = (
 				D611EE345987BB4EBE8CCC43,
+				DCE498C0536AFA6C6A77EB68,
+				"5F6F8341D346E093ECE85BDE",
 				"74754E50F44A6320DC214CFB",
 				"477D9D91D4DD8846651E6A6A",
 			);
@@ -353,6 +375,8 @@
 		4FDAD6DB49035FA75C21467D = {
 			buildActionMask = "2147483647";
 			files = (
+				B0237D3616875AAE4DBEE4A3,
+				"45EE34D219CC53D65BBC26B0",
 				"69ECD60AA3F86AA0587AE4F5",
 				A8C08BEFF156813CD16D01D9,
 				"8D1998D0C3F3E90E17E132A9",
@@ -408,17 +432,16 @@
 /* Begin XCBuildConfiguration section */
 		03DD51312A9DE8E4A570DD7D = {
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				CODE_SIGN_IDENTITY = "-";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "1";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MDViewer/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "MD 뷰어";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
-				MARKETING_VERSION = "1.0";
+				MARKETING_VERSION = "1.0.0";
 				PRODUCT_BUNDLE_IDENTIFIER = com.harrycode.mdviewer;
 				PRODUCT_NAME = MDViewer;
 				SDKROOT = iphoneos;
@@ -432,17 +455,16 @@
 		};
 		B373EA90B6F23CCAEDAF6FEE = {
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "";
-				CODE_SIGN_IDENTITY = "-";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = "1";
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MDViewer/Resources/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "MD 뷰어";
 				IPHONEOS_DEPLOYMENT_TARGET = "17.0";
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
-				MARKETING_VERSION = "1.0";
+				MARKETING_VERSION = "1.0.0";
 				PRODUCT_BUNDLE_IDENTIFIER = com.harrycode.mdviewer;
 				PRODUCT_NAME = MDViewer;
 				SDKROOT = iphoneos;

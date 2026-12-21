@@ -82,7 +82,7 @@ struct FolderView: View {
 
     struct Entry: Identifiable { let url: URL; let isDir: Bool; var id: URL { url } }
 
-    static let extensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "mdx", "txt"]
+    static var extensions: Set<String> { ViewerViewController.documentExtensions }
 
     var body: some View {
         List {

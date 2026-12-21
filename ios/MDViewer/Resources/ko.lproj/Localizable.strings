@@ -3,7 +3,7 @@
 "library.addFolder" = "폴더 추가";
 "library.recents" = "최근 문서";
 "library.noRecents" = "아직 연 문서가 없습니다";
-"library.emptyFolder" = "마크다운 파일이 없습니다";
+"library.emptyFolder" = "마크다운·HTML 파일이 없습니다";
 "common.close" = "닫기";
 "common.ok" = "확인";
 "common.done" = "완료";

@@ -1,0 +1,6 @@
+build/
+dist/
+*.xcodeproj/xcuserdata/
+MDViewerMac.xcodeproj/
+verification/relimg/
+verification/timings.log

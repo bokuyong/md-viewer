@@ -44,6 +44,18 @@ th[align=center],td[align=center]{text-align:center}th[align=right],td[align=rig
 #table-close{position:fixed;top:max(8px,env(safe-area-inset-top));right:12px;z-index:11;width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:18px}
 #img-modal{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;overflow:auto}
 #img-modal img{max-width:none;max-height:none;width:auto;border-radius:0;touch-action:pinch-zoom}
+/* HTML 문서는 첫 요소가 <style>/<title>이라 :first-child가 안 걸린다 → 첫 보이는 블록 여백 제거 */
+.markdown-body>:is(style,title,meta,link,script)+:is(h1,h2,h3,p,table,div,section,header,article){margin-top:0}
+/* 인쇄·PDF: 버튼·모달 숨기고 넓은 표는 줄바꿈 */
+@media print{
+  .tbl-expand,#table-modal,#img-modal{display:none!important}
+  .tbl-scroll{overflow:visible;border:0}
+  table{width:100%!important;min-width:0;table-layout:auto}
+  th,td{white-space:normal!important;word-break:break-word;max-width:none}
+  thead th{position:static}
+  .markdown-body{padding-bottom:0;max-width:none}
+  pre{white-space:pre-wrap}
+}
 /* CSP로 어차피 막히는 요소는 빈 상자로 남지 않게 숨긴다(HTML 문서 보기) */
 #doc iframe,#doc object,#doc embed,#doc frame,#doc frameset{display:none!important}
 mark.hit{background:#ffd33d;color:#000;border-radius:2px}mark.hit.cur{background:#ff9f1c}

@@ -62,6 +62,7 @@ class ViewerController(
     @Volatile private var ioMs = 0L
     @Volatile private var renderMs = 0L
     @Volatile private var normMs = 0L
+    @Volatile private var isHtml = false
     @Volatile private var assembleMs = 0L
     private var tLoad = 0L
     private var bytes = 0
@@ -102,7 +103,12 @@ class ViewerController(
             try {
                 // 이름·상대경로 폴더 조회와 파일 읽기를 병렬로
                 val (resolved, raw) = coroutineScope {
-                    val r = async(Dispatchers.IO) { resolve(doc) }
+                    val r = async(Dispatchers.IO) {
+                        resolve(doc).also { d ->
+                            isHtml = d.forceHtml || Docs.isHtmlName(d.name) ||
+                                (d.uri != null && Docs.isHtmlMime(activity, Uri.parse(d.uri)))
+                        }
+                    }
                     val b = async(Dispatchers.IO) {
                         val t = SystemClock.uptimeMillis()
                         Docs.readBytes(activity, doc).also { ioMs = SystemClock.uptimeMillis() - t }
@@ -119,7 +125,8 @@ class ViewerController(
                     val md = PageAssembler.normalizeUtf8(raw)
                     val tn = SystemClock.uptimeMillis()
                     normMs = tn - tp
-                    val frag = NativeRenderer.render(md, md.size) ?: throw IllegalStateException("render null")
+                    // HTML 문서는 변환 없이 본문 그대로 {{CONTENT}}에 (보안은 template CSP가 담당)
+                    val frag = if (isHtml) md else NativeRenderer.render(md, md.size) ?: throw IllegalStateException("render null")
                     val tr = SystemClock.uptimeMillis()
                     renderMs = tr - tn
                     PageAssembler.assemble(activity, frag, attrs).also { assembleMs = SystemClock.uptimeMillis() - tr }
@@ -148,7 +155,7 @@ class ViewerController(
         val uri = Uri.parse(u)
         val name = doc.name.ifEmpty { Docs.displayName(activity, uri) }
         val folder = doc.folder ?: Docs.guessFolder(activity, uri, store.folders().map { it.treeUri })
-        return DocRef(u, name, folder)
+        return DocRef(u, name, folder, doc.text, doc.forceHtml)
     }
 
     private fun loadIntoWeb(html: String) {
@@ -169,7 +176,7 @@ class ViewerController(
                 val sinceProcess = now - Process.getStartUptimeMillis()
                 Log.i(
                     "MdvTiming",
-                    "ready name=${current?.name} bytes=$bytes io=${ioMs}ms utf8=${normMs}ms render=${renderMs}ms assemble=${assembleMs}ms " +
+                    "ready name=${current?.name} bytes=$bytes html=$isHtml io=${ioMs}ms utf8=${normMs}ms render=${renderMs}ms assemble=${assembleMs}ms " +
                         "loadStart@${tLoad}ms intent→ready=${total}ms process→ready=${sinceProcess}ms info=$payload"
                 )
                 loading = false

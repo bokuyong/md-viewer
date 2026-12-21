@@ -31,7 +31,7 @@ object AllFiles {
 
     private val SKIP_DIRS = setOf("Android", "LOST.DIR", "node_modules", ".thumbnails", ".Trash")
 
-    /** 저장소 전체 .md 목록(최근 수정 순). 숨김 폴더·Android/ 는 건너뛴다. */
+    /** 저장소 전체 .md·.html 목록(최근 수정 순). 숨김 폴더·Android/ 는 건너뛴다. */
     fun scan(onProgress: (Int) -> Unit = {}): List<File> {
         val out = ArrayList<File>()
         val roots = buildList {

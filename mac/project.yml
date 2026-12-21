@@ -1,0 +1,64 @@
+# xcodegen spec — `cd mac && xcodegen generate` 로 MDViewerMac.xcodeproj 생성.
+# C 코어는 ../ios/MdviewCore 로컬 패키지(이미 .macOS(.v13) 지원)를 그대로 참조하고,
+# 웹 자원은 ../core/web 을, 인코딩 정리는 ../ios 의 TextDecoding.swift 를 복사 없이 참조한다.
+name: MDViewerMac
+options:
+  bundleIdPrefix: com.harrycode
+  deploymentTarget:
+    macOS: "13.0"
+  developmentLanguage: ko
+  createIntermediateGroups: true
+packages:
+  MdviewCore:
+    path: ../ios/MdviewCore
+settings:
+  base:
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    SWIFT_VERSION: "5.0"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: NO
+targets:
+  MDViewerMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: MDViewerMac
+        excludes:
+          - "Resources/Info.plist"
+          - "Resources/MDViewerMac.entitlements"
+      - path: ../ios/MDViewer/Viewer/TextDecoding.swift
+        group: Shared
+      - path: ../core/web/template.html
+        group: core-web
+        buildPhase: resources
+      - path: ../core/web/viewer.css
+        group: core-web
+        buildPhase: resources
+      - path: ../core/web/viewer.js
+        group: core-web
+        buildPhase: resources
+    dependencies:
+      - package: MdviewCore
+        product: MdviewCore
+    settings:
+      base:
+        PRODUCT_NAME: MDViewer
+        PRODUCT_BUNDLE_IDENTIFIER: com.harrycode.mdviewer.mac
+        INFOPLIST_FILE: MDViewerMac/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: MDViewerMac/Resources/MDViewerMac.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ARCHS: "arm64 x86_64"
+        ONLY_ACTIVE_ARCH: NO
+        DEVELOPMENT_TEAM: ${TEAM_ID}
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "Apple Development"
+        COMBINE_HIDPI_IMAGES: YES
+        DEAD_CODE_STRIPPING: YES
+      configs:
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+          STRIP_INSTALLED_PRODUCT: YES

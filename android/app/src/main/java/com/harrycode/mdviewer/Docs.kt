@@ -38,6 +38,8 @@ data class DocRef(
     val name: String,
     val folder: FolderRef? = null,
     val text: String? = null,
+    /** 공유받은 텍스트가 HTML인 경우 등, 이름으로 판별할 수 없을 때 HTML로 강제 */
+    val forceHtml: Boolean = false,
 ) {
     val key: String get() = uri ?: "text:${text?.hashCode()}"
 }
@@ -45,10 +47,25 @@ data class DocRef(
 object Docs {
     private const val EXT_AUTH = "com.android.externalstorage.documents"
     val MD_EXT = setOf("md", "markdown", "mdown", "mkd", "mkdn", "mdwn", "txt")
+    val HTML_EXT = setOf("html", "htm", "xhtml")
+
+    /** 확장자가 html/htm이면 마크다운 변환 없이 그대로 표시 */
+    fun isHtmlName(name: String): Boolean {
+        val dot = name.lastIndexOf('.')
+        return dot > 0 && name.substring(dot + 1).lowercase() in HTML_EXT
+    }
 
     fun isMdName(name: String): Boolean {
         val dot = name.lastIndexOf('.')
-        return dot > 0 && name.substring(dot + 1).lowercase() in MD_EXT
+        val ext = if (dot > 0) name.substring(dot + 1).lowercase() else return false
+        return ext in MD_EXT || ext in HTML_EXT
+    }
+
+    /** content URI의 MIME이 text/html인지 */
+    fun isHtmlMime(ctx: Context, uri: Uri): Boolean = try {
+        uri.scheme == ContentResolver.SCHEME_CONTENT && ctx.contentResolver.getType(uri)?.startsWith("text/html") == true
+    } catch (_: Exception) {
+        false
     }
 
     fun readBytes(ctx: Context, doc: DocRef): ByteArray {

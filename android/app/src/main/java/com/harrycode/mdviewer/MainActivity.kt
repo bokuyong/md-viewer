@@ -123,7 +123,7 @@ class MainActivity : ComponentActivity() {
                 is Screen.Folder -> o.put("t", "folder").put("tree", sc.treeUri).put("dir", sc.dirId).put("title", sc.title)
                 is Screen.Viewer -> {
                     val d = sc.doc
-                    o.put("t", "viewer").put("n", d.name)
+                    o.put("t", "viewer").put("n", d.name).put("h", d.forceHtml)
                     d.uri?.let { o.put("u", it) }
                     d.folder?.let { o.put("f", it.toJson()) }
                     d.text?.let { text ->
@@ -155,7 +155,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val uri = o.optString("u").takeIf { it.isNotEmpty() }
                     if (uri == null && text == null) null
-                    else Screen.Viewer(DocRef(uri, o.optString("n"), FolderRef.fromJson(o.optJSONObject("f")), text))
+                    else Screen.Viewer(DocRef(uri, o.optString("n"), FolderRef.fromJson(o.optJSONObject("f")), text, o.optBoolean("h")))
                 }
                 else -> null
             }
@@ -219,7 +219,7 @@ class MainActivity : ComponentActivity() {
                 if (stream != null) return DocRef(stream.toString(), "")
                 val text = i.getStringExtra(Intent.EXTRA_TEXT) ?: return null
                 val title = i.getStringExtra(Intent.EXTRA_SUBJECT) ?: getString(R.string.shared_text)
-                return DocRef(null, title, text = text)
+                return DocRef(null, title, text = text, forceHtml = i.type?.startsWith("text/html") == true)
             }
         }
         return null
@@ -276,7 +276,7 @@ class MainActivity : ComponentActivity() {
 
     fun pickFile() {
         try {
-            openDoc.launch(arrayOf("text/*", "application/octet-stream"))
+            openDoc.launch(arrayOf("text/*", "text/html", "application/octet-stream"))
         } catch (_: Exception) {
             Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show()
         }

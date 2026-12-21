@@ -3,12 +3,17 @@ import SwiftUI
 import WebKit
 import MdviewCore
 
-/// 마크다운 뷰어 화면. core/README.md 의 연동 규칙을 따른다.
+/// 마크다운·HTML 뷰어 화면. core/README.md 의 연동 규칙을 따른다.
 final class ViewerViewController: UIViewController {
     static weak var current: ViewerViewController?
 
     static let maxFileSize = 64 * 1024 * 1024
     static let markdownExtensions: Set<String> = ["md", "markdown", "mdown", "mkd", "mkdn", "mdx", "txt"]
+    static let htmlExtensions: Set<String> = ["html", "htm"]
+    /// 앱 안에서 열 수 있는 문서(같은 뷰어로 여는 상대 경로 링크 판정에도 쓴다).
+    static var documentExtensions: Set<String> { markdownExtensions.union(htmlExtensions) }
+
+    static func isHTML(_ url: URL) -> Bool { htmlExtensions.contains(url.pathExtension.lowercased()) }
 
     private(set) var url: URL
     private var history: [URL] = []
@@ -175,7 +180,9 @@ final class ViewerViewController: UIViewController {
         let t1 = CFAbsoluteTimeGetCurrent()
         md = TextDecoding.normalizeToUTF8(md)
         if job.isCancelled { return nil }
-        guard let fragment = Mdview.renderHTML(md) else { return .failure(OpenError(message: L("error.cannotOpen"))) }
+        // HTML 문서는 cmark 변환을 건너뛰고 본문에 그대로 넣는다(core/README "HTML 파일 보기"). 보안은 template의 CSP가 맡는다.
+        let rendered: Data? = isHTML(url) ? md : Mdview.renderHTML(md)
+        guard let fragment = rendered else { return .failure(OpenError(message: L("error.cannotOpen"))) }
         if job.isCancelled { return nil }
         let page = ViewerEnvironment.shared.assembler.assemble(contentHTML: fragment)
         let t2 = CFAbsoluteTimeGetCurrent()
@@ -221,8 +228,10 @@ final class ViewerViewController: UIViewController {
         let line = String(format: "[mdview] ready %@ bytes=%d read=%.1fms parse=%.1fms open→ready=%.1fms tables=%@ images=%@",
                           url.lastPathComponent, fileBytes, readMs, parseMs, totalMs,
                           "\(info["tables"] ?? 0)", "\(info["images"] ?? 0)")
+        #if DEBUG
         NSLog("%@", line)
-        TimingLog.append(line)
+        #endif
+        TimingLog.append(line) // DEBUG 빌드에서만 파일 기록
 
         if let r = BookmarkStore.shared.scrollRatio(for: url), r > 0 {
             webView.evaluateJavaScript("mdview.restoreScroll(\(r))")
@@ -240,10 +249,10 @@ final class ViewerViewController: UIViewController {
         case "http", "https", "mailto":
             UIApplication.shared.open(target)
         case "file":
-            // 상대 경로 .md 링크는 같은 뷰어에서 연다(같은 폴더 접근 권한이 있을 때만 성공).
+            // 상대 경로 .md/.html 링크는 같은 뷰어에서 연다(같은 폴더 접근 권한이 있을 때만 성공).
             var comps = URLComponents(url: target, resolvingAgainstBaseURL: false)
             comps?.fragment = nil
-            if let doc = comps?.url, Self.markdownExtensions.contains(doc.pathExtension.lowercased()) {
+            if let doc = comps?.url, Self.documentExtensions.contains(doc.pathExtension.lowercased()) {
                 open(doc, pushHistory: true)
             }
         default:

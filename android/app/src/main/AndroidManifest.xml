@@ -6,7 +6,7 @@
         android:name=".MdApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.MdViewer">
@@ -24,7 +24,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- ① 연결 프로그램: 내 파일·카톡·Gmail에서 .md 열기 (MIME 기준) -->
+            <!-- ① 연결 프로그램: 내 파일·카톡·Gmail에서 .md·.html 열기 (MIME 기준) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -34,6 +34,7 @@
                 <data android:mimeType="text/markdown" />
                 <data android:mimeType="text/x-markdown" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
             </intent-filter>
 
             <!-- ① 연결 프로그램: MIME이 엉뚱하게(application/octet-stream 등) 와도 확장자로 잡기 -->
@@ -51,15 +52,20 @@
                 <data android:pathPattern=".*\\.markdown" />
                 <data android:pathPattern=".*\\..*\\.markdown" />
                 <data android:pathPattern=".*\\.MD" />
+                <data android:pathPattern=".*\\.html" />
+                <data android:pathPattern=".*\\..*\\.html" />
+                <data android:pathPattern=".*\\.htm" />
+                <data android:pathPattern=".*\\..*\\.htm" />
             </intent-filter>
 
-            <!-- 공유하기로 받기 (파일 또는 텍스트) -->
+            <!-- 공유하기로 받기 (파일 또는 텍스트, md·html) -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/markdown" />
                 <data android:mimeType="text/x-markdown" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
             </intent-filter>
         </activity>
 

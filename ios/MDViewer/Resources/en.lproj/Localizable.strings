@@ -3,7 +3,7 @@
 "library.addFolder" = "Add Folder";
 "library.recents" = "Recent Documents";
 "library.noRecents" = "No documents opened yet";
-"library.emptyFolder" = "No Markdown files";
+"library.emptyFolder" = "No Markdown or HTML files";
 "common.close" = "Close";
 "common.ok" = "OK";
 "common.done" = "Done";

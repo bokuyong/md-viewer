@@ -7,11 +7,11 @@ extension UTType {
     static let markdownDoc = UTType("net.daringfireball.markdown") ?? UTType(filenameExtension: "md", conformingTo: .plainText) ?? .plainText
 }
 
-/// 앱 첫 화면: 파일 앱과 같은 문서 브라우저(나의 iPhone, iCloud Drive, 다운로드 등).
+/// 앱 첫 화면(마크다운·HTML): 파일 앱과 같은 문서 브라우저(나의 iPhone, iCloud Drive, 다운로드 등).
 final class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDocumentBrowserViewControllerDelegate {
 
     init() {
-        super.init(forOpening: [.markdownDoc])
+        super.init(forOpening: [.markdownDoc, .html])
     }
 
     required init?(coder: NSCoder) { fatalError("not supported") }

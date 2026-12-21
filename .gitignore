@@ -40,3 +40,6 @@ review/codex_run.log
 windows/third_party/nuget_dl/
 windows/third_party/ref/
 windows/dist/
+
+# 촬영 스크립트가 만든 이름 없는 파일
+store/android/screenshots/.png

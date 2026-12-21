@@ -5,12 +5,12 @@
     <string name="add_folder">Add folder</string>
     <string name="recent">Recent</string>
     <string name="folders">Saved folders</string>
-    <string name="no_recent">No documents yet.\nTap a .md file in My Files, KakaoTalk or Mail, or press \"Open file\".</string>
+    <string name="no_recent">No documents yet.\nTap a .md or .html file in My Files, KakaoTalk or Mail, or press \"Open file\".</string>
     <string name="folder_hint">Android does not allow picking the Download folder itself or the storage root. Pick a subfolder.</string>
     <string name="remove">Remove</string>
-    <string name="empty_folder">No .md files in this folder.</string>
-    <string name="all_md">Find all .md on device</string>
-    <string name="all_md_desc">Collects .md files from Download, Documents and the rest of storage. Requires \"All files access\".</string>
+    <string name="empty_folder">No Markdown or HTML files in this folder.</string>
+    <string name="all_md">Find all .md / .html on device</string>
+    <string name="all_md_desc">Collects .md and .html files from Download, Documents and the rest of storage. Requires \"All files access\".</string>
     <string name="grant_permission">Allow</string>
     <string name="scan">Scan</string>
     <string name="scanning">Scanning…</string>

@@ -16,3 +16,11 @@ SwiftUI + UIKit, iOS 17+, 번들 ID `com.harrycode.mdviewer`, 표시 이름 "MD 
     sh tools/build_sim.sh Debug            # 시뮬레이터 빌드 (iPhone 17 Pro Max)
     cd MdviewCore && swift test -c release # 코어 단위 테스트 + 샘플 변환 시간
 Debug 빌드에서 `-openPath samples/01_표.md`(Documents 기준) 실행 인자로 바로 열 수 있고, 열기→ready 시간이 `Library/Caches/mdview-timings.log`에 남는다.
+
+## 출시 빌드 (팀 ID는 저장소에 넣지 않는다)
+    xcodebuild archive -project MDViewer.xcodeproj -scheme MDViewer -configuration Release \
+      -destination 'generic/platform=iOS' -archivePath build/MDViewer.xcarchive \
+      DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates
+    xcodebuild -exportArchive -archivePath build/MDViewer.xcarchive -exportPath build/export \
+      -exportOptionsPlist build/ExportOptions.plist -allowProvisioningUpdates   # method app-store-connect, destination export
+아이콘: `MDViewer/Resources/Assets.xcassets/AppIcon.appiconset` (store/icon/full.png에서 알파 제거). 개인정보 매니페스트: `MDViewer/Resources/PrivacyInfo.xcprivacy`.

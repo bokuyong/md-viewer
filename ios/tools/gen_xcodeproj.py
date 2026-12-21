@@ -56,8 +56,14 @@ info_id = add(oid("file", "Info.plist"), "PBXFileReference", lastKnownFileType="
               path="Info.plist", sourceTree="<group>")
 group_children("Resources").append(info_id)
 
-# 지역화 strings (variant groups)
+# 에셋 카탈로그(앱 아이콘·강조색), 개인정보 매니페스트
 res_build_files = []
+for name, ftype in [("Assets.xcassets", "folder.assetcatalog"), ("PrivacyInfo.xcprivacy", "text.xml")]:
+    fid = add(oid("file", name), "PBXFileReference", lastKnownFileType=ftype, path=name, sourceTree="<group>")
+    group_children("Resources").append(fid)
+    res_build_files.append(add(oid("build", name), "PBXBuildFile", fileRef=fid))
+
+# 지역화 strings (variant groups)
 for name in ["Localizable.strings", "InfoPlist.strings"]:
     children = []
     for lang in ["ko", "en"]:
@@ -118,14 +124,13 @@ res_phase = add(oid("phase", "resources"), "PBXResourcesBuildPhase", buildAction
                 files=res_build_files, runOnlyForDeploymentPostprocessing="0")
 
 common_target = {
-    "ASSETCATALOG_COMPILER_APPICON_NAME": "",
+    "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
+    "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
     "CODE_SIGN_STYLE": "Automatic",
-    "CODE_SIGN_IDENTITY": "\"-\"",
     "CURRENT_PROJECT_VERSION": "1",
-    "MARKETING_VERSION": "1.0",
+    "MARKETING_VERSION": "1.0.0",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "MDViewer/Resources/Info.plist",
-    "INFOPLIST_KEY_CFBundleDisplayName": "\"MD 뷰어\"",
     "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
     "LD_RUNPATH_SEARCH_PATHS": "\"$(inherited) @executable_path/Frameworks\"",
     "PRODUCT_BUNDLE_IDENTIFIER": BUNDLE_ID,
