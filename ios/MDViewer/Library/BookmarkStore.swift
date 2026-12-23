@@ -31,7 +31,8 @@ final class BookmarkStore: ObservableObject {
 
     func noteOpened(_ url: URL) {
         guard let data = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) else { return }
-        var list = recents.filter { $0.path != url.path }
+        let key = DocumentPath.stableKey(url.path)
+        var list = recents.filter { DocumentPath.stableKey($0.path) != key }
         list.insert(Item(path: url.path, name: url.lastPathComponent, bookmark: data, date: Date()), at: 0)
         if list.count > maxRecents { list.removeLast(list.count - maxRecents) }
         recents = list

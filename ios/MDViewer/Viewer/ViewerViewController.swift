@@ -238,7 +238,10 @@ final class ViewerViewController: UIViewController {
         }
         UIView.animate(withDuration: 0.12) { self.webView.alpha = 1 }
         let opened = url
-        DispatchQueue.main.async { BookmarkStore.shared.noteOpened(opened) }
+        DispatchQueue.main.async {
+            BookmarkStore.shared.noteOpened(opened)
+            ReviewPrompter.policy.noteOpened()
+        }
     }
 
     private func handleLink(_ href: String) {
@@ -292,7 +295,9 @@ final class ViewerViewController: UIViewController {
         saveScrollPosition { [weak self] in
             guard let self else { return }
             self.webView.configuration.userContentController.removeScriptMessageHandler(forName: "mdview")
-            self.dismiss(animated: true)
+            let scene = self.view.window?.windowScene
+            let opened = self.isReady
+            self.dismiss(animated: true) { if opened { ReviewPrompter.askIfNeeded(in: scene) } }
         }
     }
 

@@ -39,7 +39,16 @@ final class DocumentBrowserViewController: UIDocumentBrowserViewController, UIDo
 
     // MARK: 표시
 
+    /// 닫히는 중인 화면이 있으면 다 닫힌 뒤 실행한다(문서를 닫는 순간 다른 앱에서 새 문서가 넘어와도 놓치지 않게).
+    private func whenIdle(_ action: @escaping () -> Void) -> Bool {
+        guard let closing = presentedViewController, closing.isBeingDismissed,
+              let coordinator = closing.transitionCoordinator else { return true }
+        coordinator.animate(alongsideTransition: nil) { _ in DispatchQueue.main.async(execute: action) }
+        return false
+    }
+
     func presentDocument(at url: URL) {
+        guard whenIdle({ [weak self] in self?.presentDocument(at: url) }) else { return }
         // 이미 뷰어가 떠 있으면 그 안에서 문서만 바꾼다.
         if let nav = presentedViewController as? UINavigationController,
            let viewer = nav.viewControllers.first as? ViewerViewController {
